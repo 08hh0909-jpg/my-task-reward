@@ -1,0 +1,59 @@
+/my-task-reward
+│
+├─ api/
+│   └─ task.js       
+├─ index.html       
+└─ package.json
+let points = 0;
+
+export default function handler(req, res) {
+    if (req.method === 'POST') {
+        const { task } = req.body;
+        if (!task) return res.status(400).json({ error: 'Task required' });
+
+        const earned = Math.floor(Math.random() * 100) + 1;
+        points += earned;
+
+        res.status(200).json({ message: `Task '${task}' 완료! ${earned}포인트 획득!`, points });
+    } else if (req.method === 'GET') {
+        res.status(200).json({ points });
+    } else {
+        res.status(405).json({ error: 'Method not allowed' });
+    }
+}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>즉석 할 일 + 보상</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex flex-col items-center justify-center h-screen bg-gray-100">
+<h1 class="text-3xl font-bold mb-6">즉석 할 일 + 보상</h1>
+
+<input id="taskInput" type="text" placeholder="할 일을 입력하세요" class="p-2 border rounded mb-4">
+<button onclick="submitTask()" class="bg-blue-500 text-white px-4 py-2 rounded">완료!</button>
+
+<p id="message" class="mt-4 text-lg"></p>
+<p id="points" class="mt-2 text-lg font-bold">포인트: 0</p>
+
+<script>
+async function submitTask() {
+    const task = document.getElementById('taskInput').value;
+    if(!task) return alert('할 일을 입력하세요');
+
+    const res = await fetch('/api/task', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task })
+    });
+
+    const data = await res.json();
+    document.getElementById('message').innerText = data.message;
+    document.getElementById('points').innerText = `포인트: ${data.points}`;
+    document.getElementById('taskInput').value = '';
+}
+</script>
+</body>
+</html>
